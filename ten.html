@@ -1,0 +1,419 @@
+ <!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мини-SPA</title>
+    <style>
+        :root {
+            --color-primary: #1a1a1a;
+            --color-secondary: #666;
+            --color-accent: #2563eb;
+            --color-background: #f8fafc;
+            --color-white: #ffffff;
+            --color-border: #e2e8f0;
+            --font-stack: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            --spacing-unit: 1rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 3rem;
+            --max-width: 1200px;
+            --nav-height: 64px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-stack);
+            background: var(--color-background);
+            color: var(--color-primary);
+            line-height: 1.6;
+        }
+
+        .app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .nav {
+            height: var(--nav-height);
+            background: var(--color-white);
+            border-bottom: 1px solid var(--color-border);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .nav__container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 var(--spacing-unit);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav__brand {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-primary);
+        }
+
+        .nav__menu {
+            display: flex;
+            list-style: none;
+            gap: var(--spacing-md);
+        }
+
+        .nav__link {
+            color: var(--color-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            padding: var(--spacing-sm) var(--spacing-unit);
+            border-radius: 6px;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .nav__link:hover {
+            color: var(--color-primary);
+            background: var(--color-background);
+        }
+
+        .nav__link.active {
+            color: var(--color-accent);
+        }
+
+        .nav__link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -17px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 4px;
+            background: var(--color-accent);
+            border-radius: 50%;
+        }
+
+        .main {
+            flex: 1;
+            padding-top: var(--nav-height);
+        }
+
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: var(--spacing-lg) var(--spacing-unit);
+        }
+
+        .page {
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page__title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: var(--spacing-md);
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .page__content {
+            font-size: 1.125rem;
+            color: var(--color-secondary);
+            max-width: 65ch;
+        }
+
+        .card {
+            background: var(--color-white);
+            padding: var(--spacing-md);
+            border-radius: 12px;
+            border: 1px solid var(--color-border);
+            margin-bottom: var(--spacing-unit);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .card__title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-primary);
+        }
+
+        .grid {
+            display: grid;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+        }
+
+        @media (min-width: 768px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .contact-form {
+            max-width: 500px;
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--spacing-sm);
+            font-weight: 500;
+            color: var(--color-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-unit);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+        }
+
+        .btn {
+            background: var(--color-accent);
+            color: var(--color-white);
+            border: none;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .nav__menu {
+                gap: var(--spacing-unit);
+            }
+            
+            .nav__link {
+                padding: var(--spacing-sm);
+            }
+            
+            .page__title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <nav class="nav">
+            <div class="nav__container">
+                <div class="nav__brand">Mini SPA</div>
+                <ul class="nav__menu">
+                    <li><a href="#home" class="nav__link active" data-page="home">Главная</a></li>
+                    <li><a href="#about" class="nav__link" data-page="about">О нас</a></li>
+                    <li><a href="#services" class="nav__link" data-page="services">Услуги</a></li>
+                    <li><a href="#contact" class="nav__link" data-page="contact">Контакты</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <main class="main">
+            <div class="container">
+                <div id="page-content" class="page">
+                    <h1 class="page__title">Добро пожаловать</h1>
+                    <div class="page__content">
+                        <p>Выберите раздел в навигации для просмотра содержимого.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        class Router {
+            constructor() {
+                this.routes = {
+                    home: this.homePage,
+                    about: this.aboutPage,
+                    services: this.servicesPage,
+                    contact: this.contactPage
+                };
+                this.init();
+            }
+
+            init() {
+                this.bindNavigation();
+                this.bindPopState();
+                this.navigate(this.getCurrentPage());
+            }
+
+            bindNavigation() {
+                document.addEventListener('click', (e) => {
+                    if (e.target.matches('.nav__link')) {
+                        e.preventDefault();
+                        const page = e.target.dataset.page;
+                        this.navigate(page);
+                    }
+                });
+            }
+
+            bindPopState() {
+                window.addEventListener('popstate', () => {
+                    this.navigate(this.getCurrentPage(), false);
+                });
+            }
+
+            getCurrentPage() {
+                const hash = window.location.hash.slice(1);
+                return hash || 'home';
+            }
+
+            navigate(page, pushState = true) {
+                if (this.routes[page]) {
+                    if (pushState) {
+                        history.pushState(null, '', `#${page}`);
+                    }
+                    this.updateActiveLink(page);
+                    this.render(page);
+                }
+            }
+
+            updateActiveLink(activePage) {
+                document.querySelectorAll('.nav__link').forEach(link => {
+                    link.classList.toggle('active', link.dataset.page === activePage);
+                });
+            }
+
+            render(page) {
+                const content = document.getElementById('page-content');
+                content.classList.add('loading');
+                
+                setTimeout(() => {
+                    content.innerHTML = this.routes[page]();
+                    content.classList.remove('loading');
+                }, 150);
+            }
+
+            homePage() {
+                return `
+                    <h1 class="page__title">Главная страница</h1>
+                    <div class="page__content">
+                        <p>Добро пожаловать в наше мини-приложение. Это демонстрация SPA без использования фреймворков.</p>
+                        <div class="grid">
+                            <div class="card">
+                                <h3 class="card__title">Производительность</h3>
+                                <p>Быстрая загрузка и плавные переходы между страницами.</p>
+                            </div>
+                            <div class="card">
+                                <h3 class="card__title">Доступность</h3>
+                                <p>Полная поддержка History API и навигации браузера.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            aboutPage() {
+                return `
+                    <h1 class="page__title">О нашей компании</h1>
+                    <div class="page__content">
+                        <p>Мы команда профессионалов, создающая современные веб-приложения с 2015 года.</p>
+                        <div class="card">
+                            <h3 class="card__title">Наша миссия</h3>
+                            <p>Создавать качественные digital-продукты, которые решают реальные проблемы пользователей.</p>
+                        </div>
+                        <div class="card">
+                            <h3 class="card__title">Технологии</h3>
+                            <p>Используем современный стек технологий: JavaScript ES6+, CSS3, HTML5, Node.js.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            servicesPage() {
+                return `
+                    <h1 class="page__title">Наши услуги</h1>
+                    <div class="page__content">
+                        <p>Мы предлагаем полный цикл разработки веб-приложений.</p>
+                        <div class="grid">
+                            <div class="card">
+                                <h3 class="card__title">Frontend разработка</h3>
+                                <p>Создание интуитивных и отзывчивых пользовательских интерфейсов.</p>
+                            </div>
+                            <div class="card">
+                                <h3 class="card__title">Backend разработка</h3>
+                                <p>Разработка серверной части и API для вашего приложения.</p>
+                            </div>
+                            <div class="card">
+                                <h3 class="card__title">SPA разработка</h3>
+                                <p>Создание одностраничных приложений на чистом JavaScript.</p>
+                            </div>
+                            <div class="card">
+                                <h3 class="card__title">Консультации</h3>
+                                <p>Архитектурные решения и код-ревью ваших проектов.</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            contactPage() {
+                return `
+                    <h1 class="page__title">Свяжитесь с нами</h1>
+                    <div class="page__content">
+                        <p>Готовы начать проект? Напишите нам и мы обсудим детали.</p>
+                        <div class="contact-form">
+                            <div class="form-group">
+                                <label class="form-label">Имя</label>
+                                <input type="text" class="form-input" placeholder="Ваше имя">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-input" placeholder="your@email.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Сообщение</label>
+                                <textarea class="form-input" rows="5" placeholder="Опишите ваш проект..."></textarea>
+                            </div>
+                            <button class="btn">Отправить сообщение</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new Router();
+        });
+    </script>
+</body>
+</html>
